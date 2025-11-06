@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Погода</title>
+    <style>
+        body { font-family: Arial; margin: 40px; }
+        .cache { background: #e0f7fa; padding: 5px; border-radius: 3px; font-size: 0.8em; }
+    </style>
+</head>
+<body>
+    <h1>Погода по городу</h1>
+
+    <form method="post">
+        {% csrf_token %}
+        <input type="text" name="city" placeholder="Введите город" required>
+        <label><input type="radio" name="unit" value="C" checked> °C</label>
+        <label><input type="radio" name="unit" value="F"> °F</label>
+        <button type="submit">Узнать</button>
+    </form>
+
+    {% if message %}
+        <p style="color: red;">{{ message }}</p>
+    {% endif %}
+
+    {% if weather %}
+        <div style="margin-top: 20px; padding: 15px; border: 1px solid #ccc;">
+            <h2>{{ weather.city }}</h2>
+            <p>Температура: {{ weather.temp }}°{{ weather.unit }}</p>
+            <p>Описание: {{ weather.desc }}</p>
+            {% if weather.from_cache %}
+                <span class="cache">served from cache</span>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <hr>
+    <a href="{% url 'history' %}">История запросов →</a>
+</body>
+</html>

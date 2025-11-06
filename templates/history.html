@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>История запросов</title>
+    <style>
+        body { font-family: Arial; margin: 40px; }
+        table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        th { background: #f0f0f0; }
+        .cache { background: #e0f7fa; padding: 3px 6px; border-radius: 3px; font-size: 0.8em; }
+        .pagination { margin: 20px 0; }
+        .pagination a { margin: 0 5px; text-decoration: none; }
+        .filter-form { margin: 20px 0; padding: 15px; background: #f9f9f9; border: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+    <h1>История запросов</h1>
+
+    <!-- ФИЛЬТРЫ -->
+    <div class="filter-form">
+        <form method="get">
+            <input type="text" name="city" placeholder="Город (подстрока)" value="{{ city_filter }}">
+            <input type="date" name="from" value="{{ date_from }}">
+            <input type="date" name="to" value="{{ date_to }}">
+            <button type="submit">Фильтр</button>
+            <a href="{% url 'history' %}">Сброс</a>
+        </form>
+    </div>
+
+    <!-- ТАБЛИЦА -->
+    {% if page_obj %}
+    <table>
+        <thead>
+            <tr>
+                <th>Город</th>
+                <th>Температура</th>
+                <th>Описание</th>
+                <th>Время</th>
+                <th>Кэш</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for q in page_obj %}
+            <tr>
+                <td>{{ q.city }}</td>
+                <td>{{ q.temperature }}°{{ q.unit }}</td>
+                <td>{{ q.description }}</td>
+                <td>{{ q.timestamp|date:"d.m.Y H:i" }}</td>
+                <td>{% if q.from_cache %}<span class="cache">из кэша</span>{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- ПАГИНАЦИЯ -->
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.city %}&city={{ request.GET.city }}{% endif %}{% if request.GET.from %}&from={{ request.GET.from }}{% endif %}{% if request.GET.to %}&to={{ request.GET.to }}{% endif %}">←</a>
+        {% endif %}
+
+        <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if request.GET.city %}&city={{ request.GET.city }}{% endif %}{% if request.GET.from %}&from={{ request.GET.from }}{% endif %}{% if request.GET.to %}&to={{ request.GET.to }}{% endif %}">→</a>
+        {% endif %}
+    </div>
+    {% else %}
+    <p>Нет данных. Сделай запрос на главной!</p>
+    {% endif %}
+
+    <hr>
+    <a href="{% url 'home' %}">← На главную</a> |
+    <a href="{% url 'export_csv' %}?{% if city_filter %}city={{ city_filter }}{% endif %}{% if date_from %}&from={{ date_from }}{% endif %}{% if date_to %}&to={{ date_to }}{% endif %}">Экспорт в CSV</a>
+</body>
+</html>
